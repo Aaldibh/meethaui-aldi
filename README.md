@@ -1,3 +1,48 @@
+# Meetha
+
+Aplikasi web untuk mengolah rapat menjadi transkrip, ringkasan, dan notulen menggunakan API Meetha.
+
+Dibuat dengan React, TypeScript, Vite, dan Tailwind CSS.
+
+## Cara Menjalankan
+
+# Online
+
+URL: https://meethaui-aldi.vercel.app/
+
+# Local
+
+Butuh Node.js versi baru.
+
+```bash
+git clone https://github.com/Aaldibh/meethaui-aldi.git
+cd meethaui-aldi
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Buka `http://localhost:5173`.
+
+## Konfigurasi .env
+
+VITE_API_URL=https://stag-meetha-api.cakra.ai/speech
+
+## Pendekatan
+
+- Alur: masuk, unggah atau rekam rapat, tunggu diproses, tinjau hasil, unduh notulen.
+- Progres dipantau lewat WebSocket, dengan pengecekan berkala sebagai cadangan.
+- ID rapat disimpan di URL, sehingga halaman tetap sama saat di-refresh.
+- Pemanggilan API dipisah di `src/api`, tampilan di `src/components` dan `src/pages`.
+
+## Poin Tambahan
+
+- Sambung ulang otomatis saat koneksi real-time terputus
+- Pencarian di daftar rapat dan di transkrip
+- Klik kalimat untuk memutar rekaman dari bagian tersebut
+
+===============================================
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.

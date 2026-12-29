@@ -1,4 +1,4 @@
-/* Merekam dari mikrofon, lalu mengirim hasilnya lewat endpoint upload. */
+/* Merekam mikrofon (dan layar bila dipilih), lalu mengirim hasilnya lewat endpoint upload. */
 import { useEffect, useRef, useState } from 'react'
 import { uploadMeeting } from '../api/meetings'
 
@@ -10,8 +10,8 @@ interface Props {
 type State = 'idle' | 'starting' | 'recording' | 'paused' | 'uploading' | 'failed'
 
 const STATUS: Record<State, string> = {
-  idle: 'Mikrofon belum aktif',
-  starting: 'Meminta izin mikrofon...',
+  idle: 'Belum merekam',
+  starting: 'Meminta izin...',
   recording: 'Sedang merekam',
   paused: 'Rekaman dijeda',
   uploading: 'Mengunggah rekaman...',
@@ -25,6 +25,8 @@ export default function LiveRecorder({ onUploaded, onBusyChange }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const startedAt = useRef('')
   const discarded = useRef(false)
+  const sources = useRef<MediaStream[]>([])
+  const [withScreen, setWithScreen] = useState(false)
   const [state, setState] = useState<State>('idle')
   const [seconds, setSeconds] = useState(0)
   const [title, setTitle] = useState('')
@@ -35,7 +37,8 @@ export default function LiveRecorder({ onUploaded, onBusyChange }: Props) {
   const busy = state !== 'idle'
 
   function release() {
-    recorder.current?.stream.getTracks().forEach((track) => track.stop())
+    sources.current.forEach((stream) => stream.getTracks().forEach((track) => track.stop()))
+    sources.current = []
     void audio.current?.close()
     audio.current = null
   }
@@ -64,12 +67,8 @@ export default function LiveRecorder({ onUploaded, onBusyChange }: Props) {
     return () => window.clearInterval(timer)
   }, [state])
 
-  // gelombang suara, sekaligus tanda bahwa mikrofon menangkap suara
-  function drawWave(stream: MediaStream) {
-    const context = new AudioContext()
-    const analyser = context.createAnalyser()
-    context.createMediaStreamSource(stream).connect(analyser)
-    audio.current = context
+  // gelombang suara, sekaligus tanda bahwa suara tertangkap
+  function drawWave(context: AudioContext, analyser: AnalyserNode) {
     const data = new Uint8Array(analyser.fftSize)
 
     function draw() {
@@ -109,14 +108,44 @@ export default function LiveRecorder({ onUploaded, onBusyChange }: Props) {
     }
   }
 
+  // menggabungkan suara mikrofon dengan suara layar, dan gambar layar bila ada
+  async function openStream() {
+    let screen: MediaStream | null = null
+    if (withScreen) {
+      screen = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true })
+      sources.current.push(screen)
+    }
+    const mic = await navigator.mediaDevices.getUserMedia({ audio: true })
+    sources.current.push(mic)
+
+    const context = new AudioContext()
+    audio.current = context
+    const analyser = context.createAnalyser()
+    const output = context.createMediaStreamDestination()
+    for (const stream of sources.current) {
+      if (stream.getAudioTracks().length === 0) continue
+      const source = context.createMediaStreamSource(stream)
+      source.connect(analyser)
+      source.connect(output)
+    }
+    drawWave(context, analyser)
+
+    const video = screen?.getVideoTracks() ?? []
+    return new MediaStream([...video, ...output.stream.getAudioTracks()])
+  }
+
   async function start() {
     setError('')
     setSeconds(0)
     setState('starting')
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      if (discarded.current) return stream.getTracks().forEach((track) => track.stop())
+      const stream = await openStream()
+      if (discarded.current) return release()
       const instance = new MediaRecorder(stream)
+      // tombol "Stop sharing" dari browser juga mengakhiri rekaman
+      stream.getVideoTracks()[0]?.addEventListener('ended', () => {
+        if (instance.state !== 'inactive') instance.stop()
+      })
       recorder.current = instance
       chunks.current = []
       instance.ondataavailable = (e) => {
@@ -126,18 +155,18 @@ export default function LiveRecorder({ onUploaded, onBusyChange }: Props) {
         release()
         if (discarded.current) return
         const blob = new Blob(chunks.current, { type: instance.mimeType })
-        const name = `rekaman-rapat.${blob.type.includes('mp4') ? 'm4a' : 'webm'}`
+        const mp4 = withScreen ? 'mp4' : 'm4a'
+        const name = `rekaman-rapat.${blob.type.includes('mp4') ? mp4 : 'webm'}`
         // disimpan dulu, supaya tidak hilang kalau upload gagal
         setFile({ blob, name, url: URL.createObjectURL(blob) })
         void upload(blob, name)
       }
       startedAt.current = new Date().toISOString()
       instance.start(1000)
-      drawWave(stream)
       setState('recording')
     } catch {
       release()
-      setError('Mikrofon tidak bisa diakses. Periksa izin mikrofon di browser.')
+      setError('Rekaman tidak bisa dimulai. Periksa izin mikrofon dan berbagi layar di browser.')
       setState('idle')
     }
   }
@@ -187,6 +216,25 @@ export default function LiveRecorder({ onUploaded, onBusyChange }: Props) {
           <option value="auto">Otomatis</option>
         </select>
       </label>
+
+      {/* rekam layar tidak tersedia di sebagian besar browser HP */}
+      {'getDisplayMedia' in (navigator.mediaDevices ?? {}) && (
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={withScreen}
+            disabled={busy}
+            onChange={(e) => setWithScreen(e.target.checked)}
+          />
+          <span>
+            Rekam layar juga
+            <span className="block text-xs text-stone-500">
+              Untuk rapat online. Pilih tab rapat dan aktifkan bagikan audio.
+            </span>
+          </span>
+        </label>
+      )}
 
       <div className="rounded-md border border-stone-200 p-4 text-center">
         <p className="text-sm text-stone-600" role="status">
