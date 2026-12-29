@@ -30,7 +30,7 @@ export default function MeetingsPage() {
 
     if (!meetingId){
         return(
-            <div className="space-y-8">
+            <div className="flex ">
                 <UploadForm onUploaded={open} />
                 <MeetingList onOpen={open} />
             </div>
@@ -44,7 +44,7 @@ export default function MeetingsPage() {
             {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
             <div className="flex gap-6 justify-center">
-                <button onClick = {()=>open('')} className="mx-auto block text-indigo-600 underline">Kembali ke daftar rapat</button>
+                <button onClick = {()=>open('')} className="mx-auto block text-indigo-600 underline">Kembali</button>
                 <button onClick={handleDelete} disabled={deleting} className="mx-auto block text-red-600 underline">
                     {deleting ? 'Menghapus...' : 'Hapus rapat'}
                 </button>

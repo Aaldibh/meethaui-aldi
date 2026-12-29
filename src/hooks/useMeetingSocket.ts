@@ -1,3 +1,5 @@
+//useMeetingSocket
+
 import { useEffect, useEffectEvent, useState } from 'react'
 import { API_URL, tokenStore } from '../api/client'
 import type { MeetingEvent } from '../api/events'

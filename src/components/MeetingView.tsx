@@ -1,3 +1,5 @@
+//MeetingView
+
 import { useEffect, useRef, useState } from 'react'
 import { getMeeting, type MeetingDetail, type Utterance } from '../api/meetings'
 import MediaPlayer from './MediaPlayer'
@@ -5,6 +7,8 @@ import MeetingProgress from './MeetingProgress'
 import ProofreadButton from './ProofreadButton'
 import SpeakerPanel from './SpeakerPanel'
 import UtteranceItem from './UtteranceItem'
+import { SummaryPanel } from './SummaryPanel'
+import { MinutesPanel } from './MinutesPanel'
 
 function formatTime(seconds: number) {
   const total = Math.floor(seconds)
@@ -16,6 +20,7 @@ export default function MeetingView({ meetingId }: { meetingId: string }) {
   const [error, setError] = useState('')
   const [ready, setReady] = useState(false)
   const [time, setTime] = useState(0)
+  const [tab, setTab] = useState<'transkrip' | 'ringkasan' | 'notulen'>('transkrip')
   const player = useRef<HTMLVideoElement>(null)
 
   // diambil saat dibuka, lalu diambil lagi setelah proses selesai
@@ -77,6 +82,25 @@ export default function MeetingView({ meetingId }: { meetingId: string }) {
         </div>
       )}
 
+      <div className="flex gap-4 border-b border-slate-200">
+        {(['transkrip', 'ringkasan', 'notulen'] as const).map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={tab === name}
+            onClick={() => setTab(name)}
+            className={`border-b-2 px-1 py-2 capitalize ${tab === name ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500'}`}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'ringkasan' && <SummaryPanel meetingId={meetingId} onSeek={jumpTo} />}
+      {tab === 'notulen' && <MinutesPanel meetingId={meetingId} />}
+
+      {/* disembunyikan, bukan dilepas, supaya editan yang belum disimpan tidak hilang */}
+      <div hidden={tab !== 'transkrip'} className="space-y-4">
       <ProofreadButton meeting={meeting} onUpdated={setMeeting} />
 
       {meeting.utterances.length === 0 && <p>Transkrip kosong.</p>}
@@ -93,6 +117,7 @@ export default function MeetingView({ meetingId }: { meetingId: string }) {
           />
         ))}
       </ol>
+      </div>
     </article>
   )
 }

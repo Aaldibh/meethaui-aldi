@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react'
 import {getMe, logout, type User} from './api/auth'
-import {tokenStore} from './api/client'
+import {tokenStore, apiError} from './api/client'
 import RegisterPage from './pages/RegisterPage'
 import LoginPage from './pages/LoginPage'
 import MeetingsPage from './pages/MeetingsPage'
@@ -31,7 +31,7 @@ export default function App() {
       setStatus('ready')
     })
     .catch((err) => {
-      setStatus(err instanceof Error ? 'error' : 'guest')
+      setStatus(err instanceof apiError && err.status === 401 ? 'guest' : 'error')
     })
     return () => {
       active = false

@@ -45,3 +45,10 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     }
     return (respon.status === 204 ? undefined : await respon.json()) as T
 }
+
+export function fileUrl(url: string) {
+  if (/^https?:/.test(url)) return url
+  const base = new URL(API_URL)
+  // url bisa berupa /speech/api/... atau /api/...
+  return url.startsWith(`${base.pathname}/`) ? base.origin + url : API_URL + url
+}

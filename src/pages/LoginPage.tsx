@@ -24,7 +24,7 @@ export default function LoginPage({ onSuccess }: { onSuccess: () => void }) {
     
     return (
         <main className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
-            <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-x1 bg-white p-6 shadow">
+            <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-xl bg-white p-6 shadow">
                 <h1 className="text-2xl font-bold text-indigo-600">Masuk</h1>
                 <label className="block text-sm">
                     Username
