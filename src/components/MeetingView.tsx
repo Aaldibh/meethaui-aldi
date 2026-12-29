@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { getMeeting, type MeetingDetail, type Utterance } from '../api/meetings'
 import MediaPlayer from './MediaPlayer'
 import MeetingProgress from './MeetingProgress'
+import ProofreadButton from './ProofreadButton'
 import SpeakerPanel from './SpeakerPanel'
+import UtteranceItem from './UtteranceItem'
 
 function formatTime(seconds: number) {
   const total = Math.floor(seconds)
@@ -46,6 +48,17 @@ export default function MeetingView({ meetingId }: { meetingId: string }) {
     )
   }
 
+  // ganti satu kalimat saja, tanpa memuat ulang seluruh rapat
+  function replaceUtterance(updated: Utterance) {
+    setMeeting(
+      (current) =>
+        current && {
+          ...current,
+          utterances: current.utterances.map((u) => (u.id === updated.id ? updated : u)),
+        },
+    )
+  }
+
   function jumpTo(seconds: number) {
     if (!player.current) return
     player.current.currentTime = seconds
@@ -64,21 +77,20 @@ export default function MeetingView({ meetingId }: { meetingId: string }) {
         </div>
       )}
 
+      <ProofreadButton meeting={meeting} onUpdated={setMeeting} />
+
       {meeting.utterances.length === 0 && <p>Transkrip kosong.</p>}
       <ol className="space-y-2">
         {meeting.utterances.map((u) => (
-          <li key={u.id}>
-            <button
-              onClick={() => jumpTo(u.start_sec)}
-              className={`w-full rounded-lg p-3 text-left ${
-                time >= u.start_sec && time < u.end_sec ? 'bg-indigo-100' : 'bg-white'
-              }`}
-            >
-              <span className="text-sm font-medium text-indigo-600">{speakerName(u)}</span>
-              <span className="ml-2 text-xs text-slate-500">{formatTime(u.start_sec)}</span>
-              <span className="mt-1 block text-slate-800">{u.text}</span>
-            </button>
-          </li>
+          <UtteranceItem
+            key={u.id}
+            utterance={u}
+            speaker={speakerName(u)}
+            time={formatTime(u.start_sec)}
+            active={time >= u.start_sec && time < u.end_sec}
+            onPlay={() => jumpTo(u.start_sec)}
+            onSaved={replaceUtterance}
+          />
         ))}
       </ol>
     </article>

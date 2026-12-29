@@ -38,7 +38,7 @@ export interface MeetingDetail extends Meeting {
   utterances: Utterance[]
   people: Record<string, { name: string | null }>
   speakers: Speaker[]
-  job: { progress: number; error: string | null } | null
+  job: { id: string; type: string; status: string; progress: number; error: string | null } | null
 }
 
 export const getMeeting = (id: string) => api<MeetingDetail>(`/api/meetings/${id}`)
@@ -69,3 +69,15 @@ export const updateSpeaker = (meetingId: string, localSpeaker: string, action: S
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(action),
   })
+
+export const proofreadMeeting = (id: string) =>
+  api<MeetingDetail>(`/api/meetings/${id}/proofread`, { method: 'POST' })
+
+export interface Job {
+  status: 'queued' | 'waiting' | 'running' | 'done' | 'failed'
+  progress: number
+  message: string | null
+  error: string | null
+}
+
+export const getJob = (id: string) => api<Job>(`/api/jobs/${id}`)

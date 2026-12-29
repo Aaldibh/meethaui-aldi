@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import { getMeeting, type Meeting } from '../api/meetings'
+import { getJob, getMeeting, type Meeting } from '../api/meetings'
 import { useMeetingSocket } from '../hooks/useMeetingSocket'
 
 const LABEL = {
@@ -29,22 +29,40 @@ export default function MeetingProgress({ meetingId, onReady }: Props) {
     if (event.kind === 'meeting_status') setStatus(event.status)
   })
 
-  // cadangan: cek status tiap 5 detik, juga berguna setelah refresh
+  // cadangan: cek job tiap 5 detik
   useEffect(() => {
     if (done) return
-    const check = () =>
-      getMeeting(meetingId)
-        .then((meeting) => {
+    let active = true
+    let jobId: string | undefined
+
+    async function check() {
+      try {
+        // job_id didapat dari detail rapat, cukup sekali
+        if (!jobId) {
+          const meeting = await getMeeting(meetingId)
+          if (!active) return
           setStatus(meeting.status)
-          // progres terakhir tetap tampil setelah refresh, begitu juga alasan gagal
-          const job = meeting.job
-          if (job) setProgress((current) => Math.max(current, job.progress))
-          setError(job?.error ?? '')
-        })
-        .catch((err) => setError(err.message))
-    check()
+          jobId = meeting.job?.id
+          if (!jobId) return
+        }
+        const job = await getJob(jobId)
+        if (!active) return
+        setProgress((current) => Math.max(current, job.progress))
+        setError(job.error ?? '')
+        if (job.status === 'done') setStatus('ready')
+        else if (job.status === 'failed') setStatus('failed')
+        else if (job.status !== 'queued') setStatus('processing')
+      } catch (err) {
+        if (active) setError(err instanceof Error ? err.message : 'Gagal mengecek progres')
+      }
+    }
+
+    void check()
     const timer = window.setInterval(check, 5000)
-    return () => window.clearInterval(timer)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+    }
   }, [meetingId, done])
 
   const handleReady = useEffectEvent(onReady)
