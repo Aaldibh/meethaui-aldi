@@ -1,66 +1,79 @@
 import { useState, type SubmitEvent } from 'react'
 import { uploadMeeting } from '../api/meetings'
 
-const input = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2'
+export default function UploadForm({ onUploaded }: { onUploaded: (id: string) => void }) {
+  const [fileName, setFileName] = useState('')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
-export default function UploadForm ({onUploaded}: {onUploaded: (id: string) => void}) {
-    const [error, setError] = useState('')
-    const [loading, setLoading] = useState(false)
-
-    async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
-        e.preventDefault()
-        const form = new FormData(e.currentTarget)
-
-        for (const name of ['title', 'location', 'context_terms']){
-            if (!form.get(name)) form.delete(name)
-        }
-        setError('')
-        setLoading(true)
-        try {
-            const meeting = await uploadMeeting(form)
-            onUploaded(meeting.id)
-        } catch (err) {
-            setError(err instanceof Error ? err.message : 'Gagal mengunggah rekaman. Silakan coba lagi.')
-        } finally {
-            setLoading(false)
-        }
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = new FormData(e.currentTarget)
+    // kolom opsional yang kosong tidak perlu dikirim
+    for (const name of ['title', 'location', 'context_terms']) {
+      if (!form.get(name)) form.delete(name)
     }
+    setError('')
+    setLoading(true)
+    try {
+      const meeting = await uploadMeeting(form)
+      onUploaded(meeting.id)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal mengunggah rekaman')
+    } finally {
+      setLoading(false)
+    }
+  }
 
-    return (
-        <form onSubmit={handleSubmit} className="mx-auto max-w-lg space-y-4 rounded-xl bg-white p-6 shadow">
-      <h2 className="text-lg font-bold">Upload rekaman rapat</h2>
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {/* input menutupi seluruh kotak, jadi bisa diklik maupun diseret */}
+      <div className="relative rounded-md border border-dashed border-stone-300 px-4 py-6 text-center focus-within:border-teal-700 hover:bg-stone-50">
+        <input
+          name="file"
+          type="file"
+          required
+          accept="audio/*,video/*"
+          aria-label="File rekaman"
+          onChange={(e) => setFileName(e.target.files?.[0]?.name ?? '')}
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+        />
+        <p className="text-sm font-medium break-all">
+          {fileName || 'Pilih atau seret file ke sini'}
+        </p>
+        <p className="mt-1 text-xs text-stone-500">Audio atau video (mp3, wav, m4a, mp4, webm)</p>
+      </div>
 
-      <label className="block text-sm">
-        File audio atau video
-        <input name="file" type="file" required accept="audio/*,video/*" className={input} />
+      <label className="label">
+        Judul <span className="font-normal text-stone-500">(opsional)</span>
+        <input name="title" className="field" />
       </label>
-      <label className="block text-sm">
-        Judul (opsional)
-        <input name="title" className={input} />
+      <label className="label">
+        Lokasi <span className="font-normal text-stone-500">(opsional)</span>
+        <input name="location" placeholder="Ruang rapat / Zoom" className="field" />
       </label>
-      <label className="block text-sm">
-        Lokasi (opsional)
-        <input name="location" placeholder="Zoom" className={input} />
-      </label>
-      <label className="block text-sm">
+      <label className="label">
         Bahasa
-        <select name="language" defaultValue="Indonesian" className={input}>
+        <select name="language" defaultValue="Indonesian" className="field">
           <option value="Indonesian">Indonesia</option>
           <option value="English">Inggris</option>
           <option value="auto">Otomatis</option>
         </select>
       </label>
-      <label className="block text-sm">
-        Istilah khusus (opsional, pisahkan dengan koma)
-        <input name="context_terms" placeholder="RAPBN, OKR" className={input} />
+      <label className="label">
+        Istilah khusus <span className="font-normal text-stone-500">(pisahkan dengan koma)</span>
+        <input name="context_terms" placeholder="RAPBN, OKR" className="field" />
       </label>
 
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
 
-      <button disabled={loading}
-        className="w-full rounded-lg bg-indigo-600 py-2 font-medium text-white disabled:opacity-50">
-        {loading ? 'Mengunggah...' : 'Upload'}
+      <button disabled={loading} className="btn btn-primary w-full">
+        {loading ? 'Mengunggah...' : 'Unggah dan proses'}
       </button>
     </form>
-    )
+  )
 }

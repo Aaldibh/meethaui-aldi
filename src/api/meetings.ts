@@ -58,10 +58,7 @@ export const deleteMeeting = (id: string) => api<void>(`/api/meetings/${id}`, { 
 
 // pilih salah satu aksi
 export type SpeakerAction =
-  | { save_name: string }
-  | { confirm: true }
-  | { reject: true }
-  | { ignore: true }
+  { save_name: string } | { confirm: true } | { reject: true } | { ignore: true }
 
 export const updateSpeaker = (meetingId: string, localSpeaker: string, action: SpeakerAction) =>
   api<MeetingDetail>(`/api/meetings/${meetingId}/speakers/${encodeURIComponent(localSpeaker)}`, {
@@ -111,7 +108,13 @@ export interface MeetingResume {
       evidence_sec: number | null
     }[]
   } | null
-  job: { id: string; status: string; progress: number; message: string | null; error: string | null } | null
+  job: {
+    id: string
+    status: string
+    progress: number
+    message: string | null
+    error: string | null
+  } | null
 }
 
 export const getMeetingResume = (id: string) => api<MeetingResume>(`/api/meetings/${id}/summary`)

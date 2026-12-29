@@ -49,13 +49,16 @@ export default function ProofreadButton({ meeting, onUpdated }: Props) {
 
   return (
     <div>
-      <button onClick={start} disabled={sending || running}
-        className="rounded-lg border border-indigo-600 px-3 py-2 text-indigo-600 disabled:opacity-50">
-        {sending || running ? 'Merapikan transkrip...' : 'Rapikan transkrip (AI)'}
+      <button onClick={start} disabled={sending || running} className="btn">
+        {sending || running ? 'Merapikan transkrip...' : 'Rapikan transkrip'}
       </button>
-      {job?.status === 'done' && <p className="mt-1 text-sm text-green-700">Transkrip sudah dirapikan.</p>}
+      {job?.status === 'done' && (
+        <p className="mt-1 text-sm text-green-700">Transkrip sudah dirapikan.</p>
+      )}
       {(error || job?.status === 'failed') && (
-        <p role="alert" className="mt-1 text-sm text-red-600">{error || job?.error || 'Perapian gagal'}</p>
+        <p role="alert" className="mt-1 text-sm text-red-600">
+          {error || job?.error || 'Perapian gagal'}
+        </p>
       )}
     </div>
   )

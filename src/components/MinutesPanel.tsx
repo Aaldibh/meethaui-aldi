@@ -24,38 +24,49 @@ export function MinutesPanel({ meetingId }: { meetingId: string }) {
           type="button"
           onClick={() => create.mutate()}
           disabled={create.isPending}
-          className="rounded-lg bg-indigo-600 px-3 py-2 text-white disabled:opacity-50"
+          className="btn btn-primary"
         >
-          {create.isPending ? 'Membuat notulen…' : 'Buat notulen (PDF dan DOCX)'}
+          {create.isPending ? 'Membuat notulen…' : 'Buat notulen'}
         </button>
-        <a href={previewUrl(meetingId)} target="_blank" rel="noreferrer" className="text-indigo-600 underline">
+        <a href={previewUrl(meetingId)} target="_blank" rel="noreferrer" className="link">
           Pratinjau
         </a>
       </div>
-      {create.error && <p role="alert" className="text-red-600">{create.error.message}</p>}
+      {create.error && (
+        <p role="alert" className="error">
+          {create.error.message}
+        </p>
+      )}
 
       {isPending && <p role="status">Memuat daftar notulen…</p>}
       {error && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="error">
           {error.message}{' '}
-          <button type="button" className="underline" onClick={() => refetch()}>Coba lagi</button>
+          <button type="button" className="underline" onClick={() => refetch()}>
+            Coba lagi
+          </button>
         </p>
       )}
       {data?.length === 0 && <p>Belum ada notulen. Buat dokumen pertama untuk mengunduhnya.</p>}
 
-      <ul className="divide-y divide-slate-200">
+      <ul className="divide-y divide-stone-200">
         {docs.map((doc) => (
           <li key={doc.id} className="flex items-center justify-between gap-4 py-3">
             <div className="min-w-0">
               <p className="truncate">{doc.filename}</p>
-              <p className="text-sm text-slate-500">
-                {new Date(doc.created_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
+              <p className="text-sm text-stone-500">
+                {new Date(doc.created_at).toLocaleString('id-ID', {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })}
               </p>
               {doc.stale && (
-                <p className="text-sm text-amber-700">Transkrip sudah berubah, sebaiknya buat ulang.</p>
+                <p className="text-sm text-amber-700">
+                  Transkrip sudah berubah, sebaiknya buat ulang.
+                </p>
               )}
             </div>
-            <a href={fileUrl(doc.url)} className="shrink-0 text-indigo-600 underline">
+            <a href={fileUrl(doc.url)} className="btn shrink-0">
               Unduh {doc.format.toUpperCase()}
             </a>
           </li>

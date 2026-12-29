@@ -1,6 +1,6 @@
 export const API_URL = import.meta.env.VITE_API_URL as string
 
-const TOKEN_KEY = "meetha_token"
+const TOKEN_KEY = 'meetha_token'
 
 export const tokenStore = {
   get: () => localStorage.getItem(TOKEN_KEY),
@@ -8,42 +8,40 @@ export const tokenStore = {
   clear: () => localStorage.removeItem(TOKEN_KEY),
 }
 
-export class apiError extends Error {
-    status: number
-    constructor(status: number, message: string) {
-        super(message)
-        this.status = status
-    }
+export class ApiError extends Error {
+  status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
 }
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const token = tokenStore.get()
-    const headers = new Headers(init.headers)
-    if (token) headers.set("Authorization", `Bearer ${token}`)
+  const token = tokenStore.get()
+  const headers = new Headers(init.headers)
+  if (token) headers.set('Authorization', `Bearer ${token}`)
 
-    const respon = await fetch(`${API_URL}${path}`, {
-        ...init,
-        headers,
-    })
+  const respon = await fetch(`${API_URL}${path}`, { ...init, headers }).catch(() => {
+    throw new Error('Server tidak bisa dihubungi. Periksa koneksi internetmu.')
+  })
 
-    if (!respon.ok) { 
-
-        //jika token kadaluarsa,hapus sesi dan beri tahu aplikasi
-        if (respon.status === 401) {
-            tokenStore.clear(),
-            window.dispatchEvent(new Event('auth:expired'))
-        }
-
-        const body = await respon.json().catch(() => null)
-
-        const message = Array.isArray(body?.detail) 
-        ?body.detail.map((e: any) => e.msg).join(", ")
-        :typeof body?.detail === "string"
-        ?body.detail
-        :`Permintaan gagal (${respon.status})`
-        throw new apiError(respon.status, message)
+  if (!respon.ok) {
+    //jika token kadaluarsa,hapus sesi dan beri tahu aplikasi
+    if (respon.status === 401 && token) {
+      tokenStore.clear()
+      window.dispatchEvent(new Event('auth:expired'))
     }
-    return (respon.status === 204 ? undefined : await respon.json()) as T
+
+    const body = await respon.json().catch(() => null)
+
+    const message = Array.isArray(body?.detail)
+      ? body.detail.map((e: { msg: string }) => e.msg).join(', ')
+      : typeof body?.detail === 'string'
+        ? body.detail
+        : `Permintaan gagal (${respon.status})`
+    throw new ApiError(respon.status, message)
+  }
+  return (respon.status === 204 ? undefined : await respon.json()) as T
 }
 
 export function fileUrl(url: string) {

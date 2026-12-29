@@ -1,5 +1,10 @@
 import { useState, type SubmitEvent } from 'react'
-import { updateSpeaker, type MeetingDetail, type Speaker, type SpeakerAction } from '../api/meetings'
+import {
+  updateSpeaker,
+  type MeetingDetail,
+  type Speaker,
+  type SpeakerAction,
+} from '../api/meetings'
 
 interface Props {
   meetingId: string
@@ -31,15 +36,22 @@ export default function SpeakerPanel({ meetingId, speakers, onUpdated }: Props) 
   }
 
   return (
-    <section className="rounded-xl bg-white p-4 shadow">
-      <h3 className="font-bold">Pembicara</h3>
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+    <section className="card">
+      <h3 className="font-semibold">Pembicara</h3>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
 
-      <ul className="mt-2 space-y-3">
+      <ul className="mt-3 space-y-4">
         {speakers.map((s) => (
           <li key={s.local_speaker}>
-            <form onSubmit={(e) => handleSubmit(e, s.local_speaker)} className="flex flex-wrap items-center gap-2">
-              <span className="w-28 text-sm text-slate-500">{s.local_speaker}</span>
+            <form
+              onSubmit={(e) => handleSubmit(e, s.local_speaker)}
+              className="flex flex-wrap items-center gap-2"
+            >
+              <span className="w-full text-xs text-stone-500">{s.local_speaker}</span>
               {/* key: isian diperbarui setelah nama berubah */}
               <input
                 key={s.person?.name ?? ''}
@@ -47,13 +59,17 @@ export default function SpeakerPanel({ meetingId, speakers, onUpdated }: Props) 
                 defaultValue={s.person?.name ?? ''}
                 placeholder="Nama pembicara"
                 aria-label={`Nama untuk ${s.local_speaker}`}
-                className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-1"
+                className="field mt-0 w-auto min-w-0 flex-1"
               />
-              <button disabled={saving} className="rounded-lg bg-indigo-600 px-3 py-1 text-white disabled:opacity-50">
+              <button disabled={saving} className="btn">
                 Simpan
               </button>
-              <button type="button" disabled={saving} onClick={() => send(s.local_speaker, { ignore: true })}
-                className="text-sm text-slate-500 underline disabled:opacity-50">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => send(s.local_speaker, { ignore: true })}
+                className="link text-xs"
+              >
                 Abaikan
               </button>
             </form>
@@ -61,12 +77,18 @@ export default function SpeakerPanel({ meetingId, speakers, onUpdated }: Props) 
             {s.assignment === 'suggested' && s.candidate && (
               <p className="mt-1 text-sm">
                 Saran: <b>{s.candidate.name}</b>
-                <button disabled={saving} onClick={() => send(s.local_speaker, { confirm: true })}
-                  className="ml-3 text-indigo-600 underline">
+                <button
+                  disabled={saving}
+                  onClick={() => send(s.local_speaker, { confirm: true })}
+                  className="link ml-3"
+                >
                   Terima
                 </button>
-                <button disabled={saving} onClick={() => send(s.local_speaker, { reject: true })}
-                  className="ml-3 text-red-600 underline">
+                <button
+                  disabled={saving}
+                  onClick={() => send(s.local_speaker, { reject: true })}
+                  className="link ml-3 text-red-700"
+                >
                   Tolak
                 </button>
               </p>

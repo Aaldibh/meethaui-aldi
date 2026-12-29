@@ -22,7 +22,7 @@ function TimeButton({ sec, onSeek }: { sec: number | null; onSeek?: Props['onSee
       type="button"
       onClick={() => onSeek?.(sec)}
       aria-label={`Putar dari ${formatTime(sec)}`}
-      className="shrink-0 text-sm tabular-nums text-blue-700 underline-offset-2 hover:underline focus-visible:outline-2"
+      className="shrink-0 text-sm tabular-nums link"
     >
       {formatTime(sec)}
     </button>
@@ -32,7 +32,7 @@ function TimeButton({ sec, onSeek }: { sec: number | null; onSeek?: Props['onSee
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
-      <h3 className="text-lg font-semibold">{title}</h3>
+      <h3 className="font-semibold">{title}</h3>
       {children}
     </section>
   )
@@ -79,11 +79,15 @@ export function SummaryPanel({ meetingId, onSeek }: Props) {
         type="button"
         onClick={() => generate.mutate()}
         disabled={generate.isPending}
-        className="rounded-lg bg-indigo-600 px-3 py-2 text-white disabled:opacity-50"
+        className="btn btn-primary"
       >
         {summary ? 'Buat ulang ringkasan' : 'Buat ringkasan'}
       </button>
-      {generate.error && <p role="alert" className="text-red-600">{generate.error.message}</p>}
+      {generate.error && (
+        <p role="alert" className="text-red-600">
+          {generate.error.message}
+        </p>
+      )}
     </div>
   )
 
@@ -104,16 +108,16 @@ export function SummaryPanel({ meetingId, onSeek }: Props) {
   return (
     <div className="max-w-prose space-y-8 wrap-break-word">
       {busy && <p role="status">Versi baru sedang dibuat…</p>}
-      {status === 'failed' && (
-        <p role="alert">Pembuatan versi baru gagal. {job?.error}</p>
-      )}
+      {status === 'failed' && <p role="alert">Pembuatan versi baru gagal. {job?.error}</p>}
       {summary.stale && (
         <p className="border-l-4 border-amber-500 pl-3">
           Transkrip sudah berubah sejak ringkasan ini dibuat.
         </p>
       )}
       {summary.warnings?.map((w, i) => (
-        <p key={i} className="border-l-4 border-amber-500 pl-3">{w}</p>
+        <p key={i} className="border-l-4 border-amber-500 pl-3">
+          {w}
+        </p>
       ))}
 
       {generateButton}
@@ -124,12 +128,12 @@ export function SummaryPanel({ meetingId, onSeek }: Props) {
 
       <Section title="Tindak lanjut">
         {summary.actions.length === 0 && <p>Tidak ada tindak lanjut.</p>}
-        <ul className="divide-y divide-gray-200">
+        <ul className="divide-y divide-stone-200">
           {summary.actions.map((a, i) => (
             <li key={i} className="flex items-start justify-between gap-4 py-3">
               <div>
                 <p>{a.task}</p>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-stone-600">
                   PIC: {a.pic?.name ?? a.pic_text ?? 'belum ditentukan'}
                   {a.due_text && `, tenggat: ${a.due_text}`}
                 </p>
@@ -162,9 +166,7 @@ export function SummaryPanel({ meetingId, onSeek }: Props) {
             </div>
             <p className="leading-relaxed whitespace-pre-line">{t.body}</p>
             {t.people.length > 0 && (
-              <p className="text-sm text-gray-600">
-                {t.people.map((p) => p.name).join(', ')}
-              </p>
+              <p className="text-sm text-stone-600">{t.people.map((p) => p.name).join(', ')}</p>
             )}
           </article>
         ))}

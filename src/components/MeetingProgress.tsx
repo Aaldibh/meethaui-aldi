@@ -18,10 +18,16 @@ export default function MeetingProgress({ meetingId, onReady }: Props) {
   const [status, setStatus] = useState<Meeting['status']>('queued')
   const [progress, setProgress] = useState(0)
   const [error, setError] = useState('')
+  const [lines, setLines] = useState<string[]>([])
   const done = status === 'ready' || status === 'failed'
 
   // real-time: persentase progres
-  useMeetingSocket(meetingId, (event) => {
+  const connection = useMeetingSocket(meetingId, (event) => {
+    if (event.kind === 'utterances_reset') setLines([])
+    if (event.kind === 'utterance') {
+      const text = event.text ?? event.utterance?.text
+      if (text) setLines((current) => [...current, text])
+    }
     if (event.kind === 'job' && event.type === 'process') {
       setProgress(event.progress)
       if (event.error) setError(event.error)
@@ -73,13 +79,35 @@ export default function MeetingProgress({ meetingId, onReady }: Props) {
   const percent = status === 'ready' ? 100 : Math.round(progress * 100)
 
   return (
-    <div className="mx-auto max-w-lg rounded-xl bg-white p-6 shadow">
-      <p className="font-bold">{LABEL[status]}</p>
-      <div className="mt-3 h-2 overflow-hidden rounded bg-slate-200">
-        <div className="h-full bg-indigo-600 transition-all" style={{ width: `${percent}%` }} />
+    <div className="card max-w-2xl">
+      <p className="font-semibold">{LABEL[status]}</p>
+      <div
+        role="progressbar"
+        aria-valuenow={percent}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        className="mt-3 h-1.5 overflow-hidden rounded-full bg-stone-200"
+      >
+        <div className="h-full bg-teal-800 transition-all" style={{ width: `${percent}%` }} />
       </div>
-      <p className="mt-2 text-sm text-slate-600">{percent}%</p>
-      {error && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}
+      <p className="mt-2 text-sm text-stone-600">{percent}%</p>
+      {!done && (connection === 'reconnecting' || connection === 'closed') && (
+        <p role="status" className="text-sm text-amber-700">
+          Koneksi real-time terputus. Progres tetap dicek berkala.
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="error mt-2">
+          {error}
+        </p>
+      )}
+      {lines.length > 0 && (
+        <div className="mt-4 max-h-64 space-y-1 overflow-y-auto border-t border-stone-200 pt-3 text-sm">
+          {lines.map((line, i) => (
+            <p key={i}>{line}</p>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

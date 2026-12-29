@@ -17,4 +17,6 @@ export const createMinutes = (meetingId: string) =>
 
 // dibuka di tab baru, jadi token dikirim lewat query (didukung API)
 export const previewUrl = (meetingId: string) =>
-  fileUrl(`/api/meetings/${meetingId}/minutes/preview?${new URLSearchParams({ token: tokenStore.get() ?? '' })}`)
+  fileUrl(
+    `/api/meetings/${meetingId}/minutes/preview?${new URLSearchParams({ token: tokenStore.get() ?? '' })}`,
+  )

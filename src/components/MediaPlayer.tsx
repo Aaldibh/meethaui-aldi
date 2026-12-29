@@ -16,21 +16,21 @@ export default function MediaPlayer({ media, ref, onTime }: Props) {
 
   return (
     <>
-    <Player
-      ref={ref}
-      src={src}
-      controls
-      preload = "metadata"
-      onError={() => setFailed(true)}
-      onTimeUpdate={(e) => onTime(e.currentTarget.currentTime)}
-      className={`w-full rounded-lg ${media.has_video ? 'max-h-64' : ''}`}
-    />
+      <Player
+        ref={ref}
+        src={src}
+        controls
+        preload="metadata"
+        onError={() => setFailed(true)}
+        onTimeUpdate={(e) => onTime(e.currentTarget.currentTime)}
+        className={`w-full rounded-lg ${media.has_video ? 'max-h-64' : ''}`}
+      />
 
-    {failed && (
-      <p role="alert" className="text-center text-red-600">
-        Gagal memuat media. Silakan coba lagi nanti.
-      </p>
-    )}
+      {failed && (
+        <p role="alert" className="text-center text-red-600">
+          Gagal memuat media. Silakan coba lagi nanti.
+        </p>
+      )}
     </>
   )
 }

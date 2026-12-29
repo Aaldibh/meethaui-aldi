@@ -1,7 +1,7 @@
-import {useEffect, useState} from 'react'
-import {getMe, logout, type User} from './api/auth'
-import {tokenStore, apiError} from './api/client'
-import RegisterPage from './pages/RegisterPage'
+import { useEffect, useState } from 'react'
+import { getMe, logout, type User } from './api/auth'
+import { ApiError, tokenStore } from './api/client'
+import DaftarPage from './pages/RegisterPage'
 import LoginPage from './pages/LoginPage'
 import MeetingsPage from './pages/MeetingsPage'
 
@@ -21,18 +21,20 @@ export default function App() {
     return () => window.removeEventListener('auth:expired', expired)
   }, [])
 
-  // Cek Token ke server setelah login/refresh
+  // cek token ke server setelah login atau refresh halaman
   useEffect(() => {
     if (status !== 'loading') return
     let active = true
-    getMe().then((hasil) => {
-      if (!active) return
-      setUser(hasil)
-      setStatus('ready')
-    })
-    .catch((err) => {
-      setStatus(err instanceof apiError && err.status === 401 ? 'guest' : 'error')
-    })
+    getMe()
+      .then((result) => {
+        if (!active) return
+        setUser(result)
+        setStatus('ready')
+      })
+      .catch((err) => {
+        if (!active) return
+        setStatus(err instanceof ApiError && err.status === 401 ? 'guest' : 'error')
+      })
     return () => {
       active = false
     }
@@ -44,15 +46,14 @@ export default function App() {
     setStatus('guest')
   }
 
-  if (status === 'loading') return <p className="text-center text-gray-500">Memuat...</p>
+  if (status === 'loading') return <p className="p-8 text-sm text-stone-500">Memuat...</p>
 
   if (status === 'error') {
     return (
-      <main className="p-8"> 
-        <p className="text-center text-red-500">Terjadi kesalahan saat memuat data.</p>
-
-        <button onClick={() => setStatus('loading')} className="mt-4 bg-indigo-600 text-white py-2 px-4 rounded-lg hover:bg-indigo-700 font-medium">
-          Coba Lagi
+      <main className="p-8">
+        <p className="error">Server tidak bisa dihubungi.</p>
+        <button onClick={() => setStatus('loading')} className="btn mt-3">
+          Coba lagi
         </button>
       </main>
     )
@@ -61,27 +62,31 @@ export default function App() {
   if (status === 'guest') {
     const masuk = () => setStatus('loading')
     return (
-      <>
-        {isDaftar ? <RegisterPage onSuccess={masuk} /> : <LoginPage onSuccess={masuk} />}
-        <button onClick={() => setIsDaftar(!isDaftar)} className="mt-4 bg-indigo-600 text-white py-2 px-4 rounded-lg hover:bg-indigo-700 font-medium">
+      <div className="mx-auto max-w-sm px-4 py-12">
+        <p className="mb-1 text-lg font-semibold">Meetha</p>
+        <p className="mb-6 text-sm text-stone-500">Transkrip dan notulen rapat.</p>
+        {isDaftar ? <DaftarPage onSuccess={masuk} /> : <LoginPage onSuccess={masuk} />}
+        <button onClick={() => setIsDaftar(!isDaftar)} className="link mt-4">
           {isDaftar ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar'}
         </button>
-      </>
+      </div>
     )
   }
-  
+
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3">
-        <span className="text-xl font-bold text-indigo-600">Meetha</span>
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-slate-600">{user?.display_name}</span>
-          <button onClick={handleLogout} className="rounded-lg border border-slate-300 px-3 py-1 text-sm">
-            Keluar
-          </button>
+    <div className="min-h-screen">
+      <header className="border-b border-stone-200 bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+          <span className="font-semibold">Meetha</span>
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-stone-600">{user?.display_name}</span>
+            <button onClick={handleLogout} className="btn">
+              Keluar
+            </button>
+          </div>
         </div>
       </header>
-      <main className="p-6">
+      <main className="mx-auto max-w-6xl px-4 py-6">
         <MeetingsPage />
       </main>
     </div>

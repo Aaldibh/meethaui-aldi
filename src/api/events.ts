@@ -26,5 +26,5 @@ export type MeetingEvent =
   | { kind: 'ping' }
   | { kind: 'speakers_ready'; meeting_id: string; duration_sec: number; total_chunks: number }
   | { kind: 'utterances_reset' }
-  // bentuk datanya menunggu openapi.json
-  | { kind: 'utterance'; [key: string]: unknown }
+  // bentuk pastinya belum terdokumentasi, jadi dibaca dengan hati-hati
+  | { kind: 'utterance'; text?: string; utterance?: { text?: string } }
